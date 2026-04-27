@@ -12,7 +12,7 @@ namespace AdventOfCode2025_Continued.days.day7
 {
     public class Puzzle2
     {
-        long pathsFound = 0;
+        private long[]? beam;
 
         private bool[,]? map;
         (int height, int width) mapSize;
@@ -53,14 +53,74 @@ namespace AdventOfCode2025_Continued.days.day7
             return boolMap;
         }
 
+        private bool TryFindLaser(string input, out int output)
+        {
+            for (int i = 0; i < input.Length; i++)
+            {
+                if (input[i] == 'S')
+                {
+                    output = i;
+                    return true;
+                }
+            }
+
+            output = 0;
+            return false;
+        }
+
+        private void FireBeam(int position)
+        {
+            beam = new long[mapSize.width];
+            
+            for (int i = 0; i < mapSize.width; i++)
+            {
+                beam[i] = 0;
+            }
+
+            beam[position] = 1;
+        }
+
+        private long FindPaths()
+        {
+            long pathsFound = 0;
+
+            for (int y = 0; y < mapSize.height; y++)
+            {
+                for (int x = 0; x < mapSize.width; x++)
+                {
+                    if (map[y,x] == true)
+                    {
+                        beam[x+1] += beam[x];
+                        beam[x-1] += beam[x];
+                        beam[x] = 0;
+                    }
+                }
+            }
+
+            foreach (long path in beam)
+            {
+                pathsFound += path;
+            }
+
+            return pathsFound;
+        }
+
         public long Solve()
         {
             // Extract lines and remove filler lines, less iteration
             var input = CullEmptyMapLines(utils.IO.ReadToLine("7.txt"));
             map = ConvertMapToBoolMap(input);
 
-            
-            return pathsFound;
+            if (TryFindLaser(input[0], out int laserPos))
+            {
+                FireBeam(laserPos);
+                long pathsFound = FindPaths();
+                return pathsFound;
+            }
+            else
+            {
+                return 0;
+            }
         }
     }
 }
